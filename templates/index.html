@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Trading AI</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#edf2ff;font:16px system-ui}
+main{max-width:900px;margin:32px auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;margin:0}.muted{color:#9ba8c7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:22px}
+.card{background:#151d33;border:1px solid #263352;border-radius:16px;padding:18px}.label{color:#9ba8c7;font-size:13px}
+.value{font-size:24px;font-weight:700;margin-top:7px;overflow-wrap:anywhere}.signal{font-size:32px}
+button{background:#6b8cff;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+.notice{margin-top:18px;padding:15px;border:1px solid #705b2b;background:#2a2416;border-radius:12px;color:#f5dfaa}
+#err{color:#ff9c9c;margin-top:14px}footer{margin-top:22px;color:#9ba8c7;font-size:13px;line-height:1.6}
+</style></head>
+<body><main>
+<div class="top"><div><h1>My Trading AI</h1><div class="muted">Gold market analysis dashboard</div></div><button onclick="loadSignal()">Refresh signal</button></div>
+<div class="grid">
+ <div class="card"><div class="label">MARKET</div><div class="value" id="symbol">Loading…</div></div>
+ <div class="card"><div class="label">LATEST PRICE</div><div class="value" id="price">—</div></div>
+ <div class="card"><div class="label">SIGNAL</div><div class="value signal" id="signal">—</div></div>
+ <div class="card"><div class="label">RSI (14)</div><div class="value" id="rsi">—</div></div>
+ <div class="card"><div class="label">EMA 9 / EMA 21</div><div class="value" id="emas">—</div></div>
+ <div class="card"><div class="label">ATR (14)</div><div class="value" id="atr">—</div></div>
+ <div class="card"><div class="label">ILLUSTRATIVE STOP LOSS</div><div class="value" id="sl">—</div></div>
+ <div class="card"><div class="label">ILLUSTRATIVE TAKE PROFIT</div><div class="value" id="tp">—</div></div>
+ <div class="card"><div class="label">RISK BUDGET / TRADE</div><div class="value" id="risk">—</div></div>
+</div>
+<div class="notice"><b>Demo safety:</b> Analysis only. No orders are sent to a broker. Signals can be wrong; prices may be delayed. Test on a demo account before considering live trading.</div>
+<div id="reason" class="muted" style="margin-top:16px"></div><div id="updated" class="muted" style="margin-top:8px"></div><div id="err"></div>
+<footer>Data symbol: Yahoo Finance gold futures proxy (GC=F), not a guaranteed live XAUUSD broker quote. This app does not provide financial advice or promise returns.</footer>
+</main>
+<script>
+const fmt=(v)=>v===null||v===undefined?"—":Number(v).toFixed(2);
+async function loadSignal(){
+ document.getElementById("err").textContent="Loading market data…";
+ try{
+  const r=await fetch("/api/signal"); const d=await r.json();
+  if(!d.ok) throw new Error(d.error||"Unable to load signal");
+  const fields={symbol:d.symbol,price:fmt(d.price),signal:d.signal,rsi:fmt(d.rsi),
+   emas:fmt(d.ema9)+" / "+fmt(d.ema21),atr:fmt(d.atr),sl:fmt(d.sl),tp:fmt(d.tp),
+   risk:"$"+fmt(d.risk_cash),reason:d.reason,updated:"Updated: "+d.updated+" · "+d.mode};
+  for(const [k,v] of Object.entries(fields))document.getElementById(k).textContent=v;
+  document.getElementById("err").textContent="";
+ }catch(e){document.getElementById("err").textContent="Error: "+e.message;}
+}
+loadSignal();
+</script></body></html>

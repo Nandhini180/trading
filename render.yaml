@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: my-trading-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: START_BALANCE
+        value: "30"
+      - key: RISK_PERCENT
+        value: "1"
+      - key: YF_SYMBOL
+        value: "GC=F"
+      - key: INTERVAL
+        value: "15m"
